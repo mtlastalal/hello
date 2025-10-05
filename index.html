@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot with APIs - Easy Setup</title>
+    <style>
+        /* (Keep all the same CSS styles from previous version) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 500px;
+            height: 700px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .api-status {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 85%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            background: #4f46e5;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot-message {
+            background: white;
+            color: #333;
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .api-response {
+            background: #f0f9ff;
+            border-color: #bae6fd;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        #user-input:focus {
+            border-color: #4f46e5;
+        }
+
+        #send-btn {
+            padding: 12px 24px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        #send-btn:hover:not(:disabled) {
+            background: #4338ca;
+            transform: translateY(-1px);
+        }
+
+        #send-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 6px 12px;
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:hover {
+            background: #e5e7eb;
+            transform: translateY(-1px);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            max-width: 80px;
+            margin-bottom: 15px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #9ca3af;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .weather-info,
+        .news-item,
+        .quote {
+            margin: 5px 0;
+            padding: 8px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border-left: 3px solid #4f46e5;
+        }
+
+        .error-message {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .api-setup-guide {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+
+        .api-setup-guide h4 {
+            margin: 0 0 8px 0;
+            color: #d97706;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h2>🤖 AI Chatbot Pro</h2>
+            <p>Powered by Real APIs</p>
+            <div class="api-status">
+                <div class="status-dot"></div>
+                <span id="api-status-text">APIs Ready</span>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot-message">
+                <strong>Hello! I'm your AI assistant with API superpowers! 🚀</strong><br><br>
+
+                <div class="api-setup-guide">
+                    <h4>🔧 API Setup Instructions:</h4>
+                    <strong>For full functionality, get free API keys:</strong><br>
+                    • <a href="https://home.openweathermap.org/users/sign_up" target="_blank">OpenWeatherMap</a> -
+                    Weather data<br>
+                    • <a href="https://newsapi.org/register" target="_blank">NewsAPI</a> - News headlines<br><br>
+
+                    <strong>Then replace in code:</strong><br>
+                    <code>apiKeys.weather = 'YOUR_WEATHER_API_KEY'</code><br>
+                    <code>apiKeys.news = 'YOUR_NEWS_API_KEY'</code>
+                </div>
+
+                I can help you with:
+                • Real-time weather information 🌤️<br>
+                • Latest news headlines 📰<br>
+                • Inspirational quotes 💫<br>
+                • Jokes and fun facts 😄<br>
+                • Math calculations ➕<br>
+                • And much more!<br><br>
+                Try asking "weather in London" or "latest news"!
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typing-indicator">
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <div class="chat-input">
+                <input type="text" id="user-input" placeholder="Ask me anything..." autocomplete="off">
+                <button id="send-btn">Send</button>
+            </div>
+            <div class="quick-actions">
+                <button class="quick-btn" data-action="weather">🌤️ Weather</button>
+                <button class="quick-btn" data-action="news">📰 News</button>
+                <button class="quick-btn" data-action="quote">💫 Quote</button>
+                <button class="quick-btn" data-action="joke">😄 Joke</button>
+                <button class="quick-btn" data-action="time">⏰ Time</button>
+                <button class="quick-btn" data-action="setup">🔧 API Setup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class APIChatbot {
+            constructor() {
+                this.messagesContainer = document.getElementById('chat-messages');
+                this.userInput = document.getElementById('user-input');
+                this.sendBtn = document.getElementById('send-btn');
+                this.typingIndicator = document.getElementById('typing-indicator');
+                this.apiStatusText = document.getElementById('api-status-text');
+
+                // API endpoints (using free public APIs)
+                this.apis = {
+                    weather: 'https://api.openweathermap.org/data/2.5/weather',
+                    news: 'https://newsapi.org/v2/top-headlines',
+                    quote: 'https://api.quotable.io/random',
+                    jokes: 'https://v2.jokeapi.dev/joke/Any',
+                    facts: 'https://uselessfacts.jsph.pl/random.json?language=en',
+                    catFacts: 'https://catfact.ninja/fact',
+                    bitcoin: 'https://api.coindesk.com/v1/bpi/currentprice.json'
+                };
+
+                // 🔑 **REPLACE THESE WITH YOUR ACTUAL API KEYS**
+                this.apiKeys = {
+                    // 🌤️ Get free weather API key from: https://home.openweathermap.org/users/sign_up
+                    weather: 'REPLACE_WITH_YOUR_OPENWEATHER_API_KEY',
+
+                    // 📰 Get free news API key from: https://newsapi.org/register
+                    news: 'REPLACE_WITH_YOUR_NEWSAPI_KEY'
+                };
+
+                this.apiStatus = this.checkAPIStatus();
+                this.init();
+            }
+
+            checkAPIStatus() {
+                const status = {
+                    weather: this.apiKeys.weather !== 'REPLACE_WITH_YOUR_OPENWEATHER_API_KEY',
+                    news: this.apiKeys.news !== 'REPLACE_WITH_YOUR_NEWSAPI_KEY'
+                };
+
+                const activeAPIs = Object.values(status).filter(Boolean).length;
+                this.apiStatusText.textContent = `${activeAPIs}/2 APIs Active`;
+
+                if (activeAPIs === 0) {
+                    this.apiStatusText.style.color = '#ef4444';
+                } else if (activeAPIs === 1) {
+                    this.apiStatusText.style.color = '#f59e0b';
+                } else {
+                    this.apiStatusText.style.color = '#10b981';
+                }
+
+                return status;
+            }
+
+            init() {
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                this.userInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.sendMessage();
+                    }
+                });
+
+                // Quick action buttons
+                document.querySelectorAll('.quick-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const action = e.target.dataset.action;
+                        this.handleQuickAction(action);
+                    });
+                });
+
+                this.loadConversation();
+            }
+
+            async sendMessage() {
+                const message = this.userInput.value.trim();
+                if (message === '') return;
+
+                this.addMessage(message, 'user');
+                this.userInput.value = '';
+                this.sendBtn.disabled = true;
+
+                this.showTypingIndicator();
+
+                try {
+                    const response = await this.processMessageWithAPI(message);
+                    this.addMessage(response, 'bot');
+                } catch (error) {
+                    this.addMessage(`Sorry, I encountered an error: ${error.message}`, 'bot', true);
+                } finally {
+                    this.hideTypingIndicator();
+                    this.sendBtn.disabled = false;
+                    this.userInput.focus();
+                    this.saveConversation();
+                }
+            }
+
+            async processMessageWithAPI(message) {
+                const lowerMessage = message.toLowerCase();
+
+                // Weather query
+                if (lowerMessage.includes('weather')) {
+                    const city = this.extractCity(lowerMessage) || 'London';
+                    return await this.getWeather(city);
+                }
+
+                // News query
+                if (lowerMessage.includes('news') || lowerMessage.includes('headlines')) {
+                    return await this.getNews();
+                }
+
+                // Quote request
+                if (lowerMessage.includes('quote') || lowerMessage.includes('inspiration')) {
+                    return await this.getQuote();
+                }
+
+                // Joke request
+                if (lowerMessage.includes('joke') || lowerMessage.includes('funny')) {
+                    return await this.getJoke();
+                }
+
+                // Fact request
+                if (lowerMessage.includes('fact') || lowerMessage.includes('interesting')) {
+                    return await this.getRandomFact();
+                }
+
+                // Bitcoin price
+                if (lowerMessage.includes('bitcoin') || lowerMessage.includes('crypto')) {
+                    return await this.getBitcoinPrice();
+                }
+
+                // Cat facts
+                if (lowerMessage.includes('cat fact')) {
+                    return await this.getCatFact();
+                }
+
+                // Math calculation
+                if (this.isMathQuery(lowerMessage)) {
+                    return this.solveMath(lowerMessage);
+                }
+
+                // Time query
+                if (lowerMessage.includes('time')) {
+                    return this.getCurrentTime();
+                }
+
+                // API setup help
+                if (lowerMessage.includes('api') || lowerMessage.includes('setup')) {
+                    return this.getAPISetupInstructions();
+                }
+
+                // Default AI-like response
+                return this.getAIResponse(message);
+            }
+
+            async getWeather(city = 'London') {
+                if (!this.apiStatus.weather) {
+                    return this.getMockWeather(city);
+                }
+
+                try {
+                    const response = await fetch(
+                        `${this.apis.weather}?q=${city}&units=metric&appid=${this.apiKeys.weather}`
+                    );
+
+                    if (!response.ok) throw new Error('Weather data not available');
+
+                    const data = await response.json();
+                    return `🌤️ Weather in ${data.name}, ${data.sys.country}:
+• Temperature: ${data.main.temp}°C
+• Feels like: ${data.main.feels_like}°C
+• Humidity: ${data.main.humidity}%
+• Conditions: ${data.weather[0].description}
+• Wind: ${data.wind.speed} m/s`;
+                } catch (error) {
+                    return `❌ Couldn't fetch weather data for ${city}. Using mock data:\n\n${this.getMockWeather(city)}`;
+                }
+            }
+
+            getMockWeather(city) {
+                const mockData = {
+                    'London': '🌤️ Mock Weather in London:\n• Temperature: 15°C\n• Conditions: Cloudy\n• Humidity: 75%',
+                    'New York': '🌤️ Mock Weather in New York:\n• Temperature: 22°C\n• Conditions: Sunny\n• Humidity: 60%',
+                    'Tokyo': '🌤️ Mock Weather in Tokyo:\n• Temperature: 18°C\n• Conditions: Rainy\n• Humidity: 85%'
+                };
+                return mockData[city] || `🌤️ Mock Weather in ${city}:\n• Temperature: 20°C\n• Conditions: Partly Cloudy\n• Humidity: 70%`;
+            }
+
+            async getNews() {
+                if (!this.apiStatus.news) {
+                    return this.getMockNews();
+                }
+
+                try {
+                    const response = await fetch(
+                        `${this.apis.news}?country=us&apiKey=${this.apiKeys.news}`
+                    );
+
+                    if (!response.ok) throw new Error('News not available');
+
+                    const data = await response.json();
+                    let newsText = '📰 Latest News Headlines:\n\n';
+                    data.articles.slice(0, 5).forEach((article, index) => {
+                        newsText += `${index + 1}. ${article.title}\n`;
+                    });
+                    return newsText;
+                } catch (error) {
+                    return '❌ Could not fetch news. Using mock data:\n\n' + this.getMockNews();
+                }
+            }
+
+            getMockNews() {
+                return `📰 Mock News Headlines (Get API key for real news):\n\n1. AI Chatbots Revolutionize Customer Service\n2. New JavaScript Framework Released\n3. Web Development Trends in 2024\n4. Climate Change Summit Concludes\n5. Breakthrough in Renewable Energy`;
+            }
+
+            async getQuote() {
+                try {
+                    const response = await fetch(this.apis.quote);
+                    const data = await response.json();
+                    return `💫 "${data.content}" — ${data.author}`;
+                } catch (error) {
+                    const quotes = [
+                        '"The only way to do great work is to love what you do." — Steve Jobs',
+                        '"Innovation distinguishes between a leader and a follower." — Steve Jobs',
+                        '"The future belongs to those who believe in the beauty of their dreams." — Eleanor Roosevelt'
+                    ];
+                    return `💫 ${quotes[Math.floor(Math.random() * quotes.length)]}`;
+                }
+            }
+
+            async getJoke() {
+                try {
+                    const response = await fetch(`${this.apis.jokes}?type=single`);
+                    const data = await response.json();
+                    return `😄 ${data.joke}`;
+                } catch (error) {
+                    const jokes = [
+                        "Why don't scientists trust atoms? Because they make up everything!",
+                        "Why did the scarecrow win an award? He was outstanding in his field!",
+                        "What do you call a fake noodle? An impasta!"
+                    ];
+                    return `😄 ${jokes[Math.floor(Math.random() * jokes.length)]}`;
+                }
+            }
+
+            async getRandomFact() {
+                try {
+                    const response = await fetch(this.apis.facts);
+                    const data = await response.json();
+                    return `📚 Fun Fact: ${data.text}`;
+                } catch (error) {
+                    const facts = [
+                        "Honey never spoils. Archaeologists have found pots of honey in ancient Egyptian tombs that are over 3,000 years old!",
+                        "Octopuses have three hearts.",
+                        "Bananas are berries, but strawberries aren't."
+                    ];
+                    return `📚 Fun Fact: ${facts[Math.floor(Math.random() * facts.length)]}`;
+                }
+            }
+
+            async getBitcoinPrice() {
+                try {
+                    const response = await fetch(this.apis.bitcoin);
+                    const data = await response.json();
+                    const price = data.bpi.USD.rate;
+                    return `💰 Bitcoin Price: $${price} USD`;
+                } catch (error) {
+                    return '💰 Bitcoin Price: $45,000 USD (Mock Data - API offline)';
+                }
+            }
+
+            async getCatFact() {
+                try {
+                    const response = await fetch(this.apis.catFacts);
+                    const data = await response.json();
+                    return `🐱 Cat Fact: ${data.fact}`;
+                } catch (error) {
+                    return '🐱 Cat Fact: Cats have five toes on their front paws, but only four on their back paws.';
+                }
+            }
+
+            getAPISetupInstructions() {
+                return `🔧 API Setup Guide:\n\n
+🌤️ Weather API:\n1. Go to https://home.openweathermap.org/users/sign_up\n2. Sign up for free account\n3. Get API key from dashboard\n4. Replace in code: apiKeys.weather = 'YOUR_KEY'\n\n
+📰 News API:\n1. Go to https://newsapi.org/register\n2. Register for free account\n3. Get API key\n4. Replace in code: apiKeys.news = 'YOUR_KEY'\n\n
+Then refresh the page!`;
+            }
+
+            solveMath(message) {
+                try {
+                    let expression = message
+                        .replace(/plus/gi, '+')
+                        .replace(/minus/gi, '-')
+                        .replace(/times/gi, '*')
+                        .replace(/multiplied by/gi, '*')
+                        .replace(/divided by/gi, '/')
+                        .replace(/what is/gi, '')
+                        .replace(/calculate/gi, '')
+                        .replace(/[^\d+\-*/().]/g, '')
+                        .trim();
+
+                    if (/^[\d+\-*/().\s]+$/.test(expression)) {
+                        const result = eval(expression);
+                        return `➡️ Calculation: ${expression} = ${result}`;
+                    } else {
+                        return "I can only solve basic math problems with numbers and +, -, *, / operations.";
+                    }
+                } catch (error) {
+                    return "Sorry, I couldn't solve that math problem. Please make sure it's a valid expression.";
+                }
+            }
+
+            getCurrentTime() {
+                const now = new Date();
+                return `⏰ Current time: ${now.toLocaleString()}`;
+            }
+
+            getAIResponse(message) {
+                const responses = [
+                    `I understand you're asking about "${message}". That's an interesting topic!`,
+                    `Regarding "${message}", I think that's worth exploring further.`,
+                    `I've processed your message about "${message}". What specific aspect would you like to know more about?`,
+                    `That's a thoughtful question about "${message}". Let me help you with that.`
+                ];
+                return responses[Math.floor(Math.random() * responses.length)];
+            }
+
+            extractCity(message) {
+                const weatherMatch = message.match(/weather in (\w+)/);
+                return weatherMatch ? weatherMatch[1] : null;
+            }
+
+            isMathQuery(message) {
+                const mathPatterns = ['+', '-', '*', '/', 'plus', 'minus', 'times', 'divided by', 'calculate'];
+                return mathPatterns.some(pattern => message.includes(pattern));
+            }
+
+            handleQuickAction(action) {
+                const actions = {
+                    weather: () => this.getWeather('London'),
+                    news: () => this.getNews(),
+                    quote: () => this.getQuote(),
+                    joke: () => this.getJoke(),
+                    time: () => this.getCurrentTime(),
+                    setup: () => this.getAPISetupInstructions()
+                };
+
+                if (actions[action]) {
+                    this.addMessage(`Quick action: ${action}`, 'user');
+                    this.showTypingIndicator();
+
+                    actions[action]().then(response => {
+                        this.addMessage(response, 'bot');
+                        this.hideTypingIndicator();
+                        this.saveConversation();
+                    });
+                }
+            }
+
+            addMessage(text, sender, isError = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}-message ${isError ? 'error-message' : ''}`;
+
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                messageDiv.innerHTML = `
+                    ${text.replace(/\n/g, '<br>')}
+                    <div class="message-time">${time}</div>
+                `;
+
+                this.messagesContainer.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            showTypingIndicator() {
+                this.typingIndicator.style.display = 'block';
+                this.scrollToBottom();
+            }
+
+            hideTypingIndicator() {
+                this.typingIndicator.style.display = 'none';
+            }
+
+            scrollToBottom() {
+                this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            }
+
+            saveConversation() {
+                const messages = Array.from(this.messagesContainer.querySelectorAll('.message')).map(msg => ({
+                    text: msg.textContent.replace(/\s+/g, ' ').trim(),
+                    sender: msg.classList.contains('user-message') ? 'user' : 'bot',
+                    time: new Date().toISOString()
+                }));
+                localStorage.setItem('chatbot-conversation', JSON.stringify(messages));
+            }
+
+            loadConversation() {
+                const saved = localStorage.getItem('chatbot-conversation');
+                if (saved) {
+                    const messages = JSON.parse(saved);
+                    if (this.messagesContainer.children.length <= 1) {
+                        messages.forEach(msg => {
+                            if (!msg.text.includes('Hello! I\'m your AI assistant')) {
+                                this.addMessage(msg.text, msg.sender);
+                            }
+                        });
+                    }
+                }
+            }
+        }
+
+        // Initialize chatbot
+        document.addEventListener('DOMContentLoaded', () => {
+            window.chatbot = new APIChatbot();
+        });
+    </script>
+</body>
+
+</html>
